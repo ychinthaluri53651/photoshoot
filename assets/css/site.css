@@ -375,31 +375,6 @@ p { text-wrap: pretty; }
   .gallery { columns: 3; }
 }
 
-/* a set of just two photos: on wider screens the heading sits beside them, so
-   each photo is the same size as in the three-column gallery */
-.set--pair .gallery { columns: 2; }
-
-@media (min-width: 760px) {
-  .set--pair {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--s2);
-    padding-top: var(--s5);
-    border-top: 1px solid var(--line);
-  }
-
-  .set--pair .set__head {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: var(--s3);
-    margin: 0;
-    padding: 0 var(--s6) 0 0;
-    border-top: 0;
-  }
-
-  .set--pair .gallery { grid-column: 2 / -1; }
-}
-
 .gallery.is-masonry {
   columns: auto;
   display: flex;
