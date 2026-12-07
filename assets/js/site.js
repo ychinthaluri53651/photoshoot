@@ -117,9 +117,46 @@
 
   /* ------------------------------------------------- gallery columns */
   // Without this, CSS columns lay the photos out top to bottom. With it, each
-  // photo goes to the shortest column, so they read left to right in order
-  // and the columns end as level as the photos allow. The viewer keeps the
-  // original order.
+  // photo goes to the shortest column, so they read left to right in order.
+  // The last few photos are placed together, trying every arrangement, so the
+  // columns end as level as the photos allow. The viewer keeps the original
+  // order.
+  var TAIL = 9;
+
+  // sizes: each photo's height for a column 1 wide. Returns a column per photo.
+  function plan(sizes, n) {
+    var heights = [], picks = [], i, k;
+    for (i = 0; i < n; i++) heights.push(0);
+    var tail = Math.min(TAIL, sizes.length);
+    var head = sizes.length - tail;
+    for (i = 0; i < head; i++) {
+      k = heights.indexOf(Math.min.apply(null, heights));
+      heights[k] += sizes[i];
+      picks.push(k);
+    }
+    // Most level ending first; among equally level ones, the one that keeps
+    // the photos highest up, which is closest to their order.
+    var best = null, bestLevel = Infinity, bestTops = Infinity;
+    var total = Math.pow(n, tail);
+    for (var c = 0; c < total; c++) {
+      var h = heights.slice(), tops = 0, pick = [], code = c;
+      for (i = 0; i < tail; i++) {
+        k = code % n;
+        code = (code - k) / n;
+        tops += h[k];
+        h[k] += sizes[head + i];
+        pick.push(k);
+      }
+      var level = Math.round((Math.max.apply(null, h) - Math.min.apply(null, h)) * 50);
+      if (level < bestLevel || (level === bestLevel && tops < bestTops)) {
+        best = pick;
+        bestLevel = level;
+        bestTops = tops;
+      }
+    }
+    return picks.concat(best || []);
+  }
+
   function masonry() {
     var galleries = $$(".gallery");
     var wide = window.matchMedia("(min-width: 760px)");
@@ -130,20 +167,20 @@
       current = n;
       galleries.forEach(function (gallery) {
         var shots = gallery._shots || (gallery._shots = $$(".shot", gallery));
+        var sizes = shots.map(function (shot) {
+          return 1 / parseFloat(shot.style.getPropertyValue("--ar")) + 0.02;
+        });
+        var picks = plan(sizes, n);
         var cols = [];
-        var heights = [];
         gallery.textContent = "";
         for (var i = 0; i < n; i++) {
           var col = document.createElement("div");
           col.className = "gallery__col";
           gallery.appendChild(col);
           cols.push(col);
-          heights.push(0);
         }
-        shots.forEach(function (shot) {
-          var k = heights.indexOf(Math.min.apply(null, heights));
-          cols[k].appendChild(shot);
-          heights[k] += 1 / parseFloat(shot.style.getPropertyValue("--ar")) + 0.02;
+        shots.forEach(function (shot, j) {
+          cols[picks[j]].appendChild(shot);
         });
         gallery.classList.add("is-masonry");
       });

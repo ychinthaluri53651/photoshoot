@@ -2,8 +2,8 @@
 
 The portrait photoshoot website of YC Photography, served by GitHub Pages at
 <https://ychinthaluri53651.github.io/photoshoot/>. It shows single-person
-sessions only (portraits, half saree portraits and maternity); weddings and
-celebrations are on the main site, <https://ychinthaluri53651.github.io/ycphotography/>.
+portraits only. Weddings, half saree, baby shower and other celebrations are
+on the main site, <https://ychinthaluri53651.github.io/ycphotography/>.
 
 - **Static, no build step.** Pages: `index.html`, `thanks.html`,
   `privacy.html`, `404.html`. One stylesheet (`assets/css/site.css`), one
@@ -12,7 +12,7 @@ celebrations are on the main site, <https://ychinthaluri53651.github.io/ycphotog
 - **Photos** are the watermarked renditions from the main site:
   `assets/img/small` (600 px long edge), `thumb` (900 px) and `full`
   (1600 px). To add one, copy its three files from the main site's
-  `assets/img/` folders and add a link for it to the right gallery in
+  `assets/img/` folders and add a link for it to the gallery in
   `index.html` (its `--ar` is width divided by height). Never upscale.
 - **After changing CSS or JS**, run `python3 tools/stamp_assets.py` so
   browsers fetch the new files.
