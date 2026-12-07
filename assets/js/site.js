@@ -135,20 +135,23 @@
       picks.push(k);
     }
     // Most level ending first; among equally level ones, the one that keeps
-    // the photos highest up, which is closest to their order.
+    // the photos highest up, which is closest to their order; after that, the
+    // first in reading order (earlier photos further left).
     var best = null, bestLevel = Infinity, bestTops = Infinity;
     var total = Math.pow(n, tail);
     for (var c = 0; c < total; c++) {
       var h = heights.slice(), tops = 0, pick = [], code = c;
-      for (i = 0; i < tail; i++) {
+      for (i = tail - 1; i >= 0; i--) {
         k = code % n;
         code = (code - k) / n;
-        tops += h[k];
-        h[k] += sizes[head + i];
-        pick.push(k);
+        pick[i] = k;
+      }
+      for (i = 0; i < tail; i++) {
+        tops += h[pick[i]];
+        h[pick[i]] += sizes[head + i];
       }
       var level = Math.round((Math.max.apply(null, h) - Math.min.apply(null, h)) * 50);
-      if (level < bestLevel || (level === bestLevel && tops < bestTops)) {
+      if (level < bestLevel || (level === bestLevel && tops < bestTops - 1e-9)) {
         best = pick;
         bestLevel = level;
         bestTops = tops;
@@ -162,11 +165,13 @@
     var wide = window.matchMedia("(min-width: 760px)");
     var current = 0;
     function layout() {
-      var n = wide.matches ? 3 : 2;
-      if (n === current) return;
-      current = n;
+      var mode = wide.matches ? 3 : 2;
+      if (mode === current) return;
+      current = mode;
       galleries.forEach(function (gallery) {
         var shots = gallery._shots || (gallery._shots = $$(".shot", gallery));
+        // never more columns than photos, so a short set has no empty column
+        var n = Math.min(mode, shots.length);
         var sizes = shots.map(function (shot) {
           return 1 / parseFloat(shot.style.getPropertyValue("--ar")) + 0.02;
         });
